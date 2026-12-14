@@ -1,0 +1,69 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: sunbaby-api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: false
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOriginPatterns:
+                  - ${FRONTEND_ORIGIN:http://localhost:5173}
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders:
+                  - Authorization
+                  - Content-Type
+                  - X-Correlation-Id
+                exposedHeaders:
+                  - X-Correlation-Id
+                allowCredentials: true
+                maxAge: 3600
+          routes:
+            - id: student-service-auth-jwks
+              uri: lb://sunbaby-student-service
+              predicates:
+                - Path=/.well-known/jwks.json,/api/v1/auth/**
+            - id: student-service-domain
+              uri: lb://sunbaby-student-service
+              predicates:
+                - Path=/api/v1/users/**,/api/v1/students/**,/api/v1/academic-levels/**,/api/v1/batches/**,/api/v1/attendance/**
+            - id: payment-service-domain
+              uri: lb://sunbaby-payment-service
+              predicates:
+                - Path=/api/v1/fee-structures/**,/api/v1/payments/**
+            - id: exam-service-domain
+              uri: lb://sunbaby-exam-service
+              predicates:
+                - Path=/api/v1/grading-scales/**,/api/v1/exams/**,/api/v1/results/**
+
+sunbaby:
+  security:
+    jwks-uri: ${JWKS_URI:lb://sunbaby-student-service/.well-known/jwks.json}
+    public-paths:
+      - /actuator/health/**
+      - /actuator/info
+      - /.well-known/jwks.json
+      - /api/v1/auth/login
+      - /api/v1/auth/refresh
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

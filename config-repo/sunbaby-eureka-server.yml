@@ -1,0 +1,37 @@
+server:
+  port: ${SERVER_PORT:8761}
+
+spring:
+  application:
+    name: sunbaby-eureka-server
+
+eureka:
+  instance:
+    hostname: ${EUREKA_HOSTNAME:localhost}
+    prefer-ip-address: true
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: ${EUREKA_URI:http://${eureka.instance.hostname}:${server.port}/eureka/}
+  server:
+    enable-self-preservation: true
+    eviction-interval-timer-in-ms: 10000
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+---
+# Multi-zone peer-aware profile for GCP Regional MIG deployment
+spring:
+  config:
+    activate:
+      on-profile: prod
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${EUREKA_PEER_ZONES}

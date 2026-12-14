@@ -1,0 +1,9 @@
+# Baseline configuration template for Phase 4 (Exam Service - MongoDB)
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: sunbaby-exam-service
+  mongodb:
+    uri: ${MONGODB_EXAM_URI:mongodb://localhost:27017/db_exam}
